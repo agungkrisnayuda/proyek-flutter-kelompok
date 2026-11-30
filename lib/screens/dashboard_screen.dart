@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import 'peserta_screen.dart';
 import 'login_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -25,10 +26,24 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: FutureBuilder<String?>(
-        future: AuthService.currentName(),
-        builder: (context, snapshot) =>
-            Center(child: Text('Halo, ${snapshot.data ?? ''}!')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FutureBuilder<String?>(
+              future: AuthService.currentName(),
+              builder: (context, snapshot) => Text('Halo, ${snapshot.data ?? ''}!'),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PesertaScreen()),
+              ),
+              child: const Text('Kelola Peserta'),
+            ),
+          ],
+        ),
       ),
     );
   }
