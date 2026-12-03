@@ -61,6 +61,12 @@ class _PesertaFormScreenState extends State<PesertaFormScreen> {
   String? _wajib(String? v, String label) =>
       (v == null || v.trim().isEmpty) ? '$label wajib diisi' : null;
 
+  String? _validasiNim(String? v) {
+    if (v == null || v.trim().isEmpty) return 'NIM wajib diisi';
+    if (!RegExp(r'^\d+$').hasMatch(v.trim())) return 'NIM harus berupa angka';
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,7 +85,7 @@ class _PesertaFormScreenState extends State<PesertaFormScreen> {
                   labelText: 'NIM',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) => _wajib(v, 'NIM'),
+                validator: _validasiNim,
               ),
               const SizedBox(height: 16),
               TextFormField(

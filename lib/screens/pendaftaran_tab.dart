@@ -69,8 +69,29 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
     _loadPendaftar();
   }
 
-  Future<void> _batalkan(int pendaftaranId) async {
-    await PesertaService.batalkan(pendaftaranId);
+  Future<void> _batalkan(Map<String, Object?> r) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Batalkan pendaftaran?'),
+        content: Text(
+          'Pendaftaran "${r['nama']}" pada event ini akan dibatalkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    await PesertaService.batalkan(r['pendaftaran_id'] as int);
     if (!mounted) return;
     _pesan('Pendaftaran dibatalkan');
     _loadPendaftar();
@@ -195,8 +216,7 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
                             trailing: IconButton(
                               tooltip: 'Batalkan pendaftaran',
                               icon: const Icon(Icons.person_remove),
-                              onPressed: () =>
-                                  _batalkan(r['pendaftaran_id'] as int),
+                              onPressed: () => _batalkan(r),
                             ),
                           );
                         },
