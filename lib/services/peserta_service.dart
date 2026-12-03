@@ -38,10 +38,21 @@ class PesertaService {
     return null;
   }
 
-  /// Data pendaftaran peserta ini ikut terhapus (ON DELETE CASCADE).
-  static Future<void> hapus(int id) async {
+  /// Peserta yang sudah terdaftar di event tidak boleh dihapus.
+  /// Mengembalikan null jika berhasil, atau pesan alasan penolakan.
+  static Future<String?> hapus(int id) async {
     final db = await DbHelper.instance.database;
+    final terdaftar = Sqflite.firstIntValue(await db.rawQuery(
+          'SELECT COUNT(*) FROM pendaftaran WHERE peserta_id = ?',
+          [id],
+        )) ??
+        0;
+    if (terdaftar > 0) {
+      return 'Peserta tidak bisa dihapus karena sudah terdaftar di $terdaftar '
+          'event. Batalkan pendaftaran terlebih dahulu.';
+    }
     await db.delete('peserta', where: 'id = ?', whereArgs: [id]);
+    return null;
   }
 
   // ---------- PENDAFTARAN ----------

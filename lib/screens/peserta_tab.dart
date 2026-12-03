@@ -43,9 +43,7 @@ class _PesertaTabState extends State<PesertaTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus peserta?'),
-        content: Text(
-          '${p.nama} (${p.nim}) akan dihapus beserta data pendaftarannya.',
-        ),
+        content: Text('Peserta "${p.nama}" (${p.nim}) akan dihapus.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -60,11 +58,11 @@ class _PesertaTabState extends State<PesertaTab> {
     );
     if (ok != true) return;
 
-    await PesertaService.hapus(p.id!);
+    final error = await PesertaService.hapus(p.id!);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Peserta dihapus')));
-    _load();
+        .showSnackBar(SnackBar(content: Text(error ?? 'Peserta dihapus')));
+    if (error == null) _load();
   }
 
   @override
