@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import 'event_screen.dart';
 import 'peserta_screen.dart';
 import 'login_screen.dart';
 
@@ -35,6 +36,14 @@ class DashboardScreen extends StatelessWidget {
               builder: (context, snapshot) => Text('Halo, ${snapshot.data ?? ''}!'),
             ),
             const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const EventScreen()),
+              ),
+              child: const Text('Kelola Event'),
+            ),
+            const SizedBox(height: 8),
             FilledButton(
               onPressed: () => Navigator.push(
                 context,
