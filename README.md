@@ -222,8 +222,8 @@ Setelah itu buka repository di GitHub, buat **Pull Request** ke `main`, lalu lak
 | Nama | NIM | Peran | GitHub |
 |---|---|---|---|
 | [I Komang Gede Agung Krisna Yuda Kurniawan] | [2401010030] | Autentikasi (login dan register), Dashboard, Peserta dan Pendaftaran, UI dan tema | [@agungkrisnayuda](https://github.com/agungkrisnayuda) |
-| [I Rai Agus Aditya Prayuda] | [2401010013] | [Data Event] | [@iRaapy] (https://github.com/iRaapy) |
-| [I Kadek Anjuna Indra Praditya] | [2401010022] | [Presensi dan Rekap] | [@anjunaindra] (https://github.com/anjunaindra) |
+| [I Rai Agus Aditya Prayuda] | [2401010013] | [Data Event] | [@iRaapy](https://github.com/iRaapy) |
+| [I Kadek Anjuna Indra Praditya] | [2401010022] | [Presensi dan Rekap] | [@anjunaindra](https://github.com/anjunaindra) |
 
 **Informasi akademik**
 
