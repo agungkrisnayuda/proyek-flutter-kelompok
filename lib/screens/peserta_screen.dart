@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_widgets.dart';
 import 'pendaftaran_tab.dart';
 import 'peserta_tab.dart';
 
@@ -12,12 +13,7 @@ class PesertaScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Peserta & Pendaftaran'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Peserta'),
-              Tab(text: 'Pendaftaran'),
-            ],
-          ),
+          bottom: const AppTabBar(labels: ['Peserta', 'Pendaftaran']),
         ),
         body: const TabBarView(
           children: [

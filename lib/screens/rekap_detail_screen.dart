@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/presensi.dart';
 import '../services/presensi_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'presensi_widgets.dart';
 
 enum _DetailFilter { semua, hadir, belum }
@@ -63,132 +65,123 @@ class _RekapDetailScreenState extends State<RekapDetailScreen> {
     return 'Belum ada pendaftar';
   }
 
+  Widget _pesertaTile(PesertaPresensi p) {
+    final tt = context.tt;
+    return AppCard(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Row(
+        children: [
+          InitialAvatar(name: p.nama, size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  p.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(p.nim, style: tt.bodySmall),
+                Text(
+                  p.prodi,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          StatusPill(
+            label: p.hadir ? 'Hadir' : 'Belum Hadir',
+            tone: p.hadir ? PillTone.success : PillTone.neutral,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final e = widget.rekap.event;
     final items = _filtered;
-    final scheme = Theme.of(context).colorScheme;
+    final tt = context.tt;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Rekap Kehadiran')),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          Card(
-            margin: const EdgeInsets.all(12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          e.nama,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      EventStatusBadge(isSelesai: e.isSelesai),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${e.tanggalTampil} • ${e.jam} • ${e.lokasi}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
-                  KehadiranProgress(
-                    hadir: widget.rekap.totalHadir,
-                    pendaftar: widget.rekap.totalPendaftar,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Belum hadir: ${widget.rekap.belumHadir} • '
-                    'Kuota: ${widget.rekap.totalPendaftar}/${e.kuota}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
+          AppCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(e.nama, style: tt.titleMedium)),
+                    const SizedBox(width: 8),
+                    EventStatusBadge(isSelesai: e.isSelesai),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                MetaItem(
+                  icon: Icons.calendar_month_outlined,
+                  text: '${e.tanggalTampil}, ${e.jam}',
+                ),
+                const SizedBox(height: 3),
+                MetaItem(icon: Icons.place_outlined, text: e.lokasi),
+                const SizedBox(height: 16),
+                KehadiranProgress(
+                  hadir: widget.rekap.totalHadir,
+                  pendaftar: widget.rekap.totalPendaftar,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Belum hadir: ${widget.rekap.belumHadir}, '
+                  'Kuota: ${widget.rekap.totalPendaftar}/${e.kuota}',
+                  style: tt.bodySmall,
+                ),
+              ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: SearchField(
-              hintText: 'Cari nama atau NIM peserta',
-              onChanged: (v) {
-                _keyword = v;
-                _load();
-              },
+          const SizedBox(height: 14),
+          SearchField(
+            hintText: 'Cari nama atau NIM peserta',
+            onChanged: (v) {
+              _keyword = v;
+              _load();
+            },
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 40,
+            child: StatusFilterRow<_DetailFilter>(
+              selected: _filter,
+              options: const [
+                (value: _DetailFilter.semua, label: 'Semua'),
+                (value: _DetailFilter.hadir, label: 'Hadir'),
+                (value: _DetailFilter.belum, label: 'Belum Hadir'),
+              ],
+              onSelected: (val) => setState(() => _filter = val),
             ),
           ),
-          StatusFilterRow<_DetailFilter>(
-            selected: _filter,
-            options: const [
-              (value: _DetailFilter.semua, label: 'Semua'),
-              (value: _DetailFilter.hadir, label: 'Hadir'),
-              (value: _DetailFilter.belum, label: 'Belum Hadir'),
-            ],
-            onSelected: (val) => setState(() => _filter = val),
-          ),
-          const SizedBox(height: 4),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : items.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            _emptyMessage(),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        itemCount: items.length,
-                        itemBuilder: (context, i) {
-                          final p = items[i];
-                          final inisial = p.nama.trim().isNotEmpty
-                              ? p.nama.trim()[0].toUpperCase()
-                              : '?';
-                          return ListTile(
-                            leading: CircleAvatar(child: Text(inisial)),
-                            title: Text(p.nama),
-                            subtitle: Text('${p.nim} • ${p.prodi}'),
-                            trailing: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: p.hadir
-                                    ? Colors.green.shade100
-                                    : scheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                p.hadir ? 'Hadir' : 'Belum Hadir',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: p.hadir
-                                          ? Colors.green.shade900
-                                          : scheme.onSurfaceVariant,
-                                    ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-          ),
+          const SizedBox(height: 8),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (items.isEmpty)
+            EmptyState(
+              icon: Icons.groups_outlined,
+              title: _emptyMessage(),
+            )
+          else
+            for (final p in items) _pesertaTile(p),
         ],
       ),
     );

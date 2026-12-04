@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/event.dart';
 import '../services/event_service.dart';
+import '../widgets/app_widgets.dart';
 
 class EventFormScreen extends StatefulWidget {
   final Event? event; // null = tambah, ada isi = edit
@@ -116,69 +117,78 @@ class _EventFormScreenState extends State<EventFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Edit Event' : 'Tambah Event')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: _namaC,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Event',
-                  border: OutlineInputBorder(),
+              AppCard(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: _namaC,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama Event',
+                        prefixIcon: Icon(Icons.celebration_outlined),
+                      ),
+                      validator: (v) => _wajib(v, 'Nama event'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _tanggalC,
+                      readOnly: true,
+                      onTap: _pilihTanggal,
+                      decoration: const InputDecoration(
+                        labelText: 'Tanggal',
+                        prefixIcon: Icon(Icons.calendar_month_outlined),
+                        suffixIcon: Icon(Icons.keyboard_arrow_down_rounded),
+                      ),
+                      validator: (v) => _wajib(v, 'Tanggal'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _jamC,
+                      readOnly: true,
+                      onTap: _pilihJam,
+                      decoration: const InputDecoration(
+                        labelText: 'Jam',
+                        prefixIcon: Icon(Icons.schedule_outlined),
+                        suffixIcon: Icon(Icons.keyboard_arrow_down_rounded),
+                      ),
+                      validator: (v) => _wajib(v, 'Jam'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _lokasiC,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Lokasi',
+                        prefixIcon: Icon(Icons.place_outlined),
+                      ),
+                      validator: (v) => _wajib(v, 'Lokasi'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _kuotaC,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Kuota',
+                        prefixIcon: Icon(Icons.groups_outlined),
+                      ),
+                      validator: _validasiKuota,
+                    ),
+                  ],
                 ),
-                validator: (v) => _wajib(v, 'Nama event'),
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _tanggalC,
-                readOnly: true,
-                onTap: _pilihTanggal,
-                decoration: const InputDecoration(
-                  labelText: 'Tanggal',
-                  border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                validator: (v) => _wajib(v, 'Tanggal'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _jamC,
-                readOnly: true,
-                onTap: _pilihJam,
-                decoration: const InputDecoration(
-                  labelText: 'Jam',
-                  border: OutlineInputBorder(),
-                  suffixIcon: Icon(Icons.access_time),
-                ),
-                validator: (v) => _wajib(v, 'Jam'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _lokasiC,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Lokasi',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _wajib(v, 'Lokasi'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _kuotaC,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Kuota',
-                  border: OutlineInputBorder(),
-                ),
-                validator: _validasiKuota,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_isEdit ? 'Simpan Perubahan' : 'Simpan'),
+              const SizedBox(height: 20),
+              FullWidthButton(
+                label: _isEdit ? 'Simpan Perubahan' : 'Simpan',
+                loading: _saving,
+                onPressed: _save,
               ),
             ],
           ),

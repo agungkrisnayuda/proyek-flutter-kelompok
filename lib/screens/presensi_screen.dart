@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_widgets.dart';
 import 'presensi_tab.dart';
 import 'rekap_tab.dart';
 
@@ -14,12 +15,7 @@ class PresensiScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Presensi & Rekap'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Presensi'),
-              Tab(text: 'Rekap'),
-            ],
-          ),
+          bottom: const AppTabBar(labels: ['Presensi', 'Rekap']),
         ),
         body: const TabBarView(
           children: [

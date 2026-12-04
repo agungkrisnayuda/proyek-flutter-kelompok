@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class EventStatusBadge extends StatelessWidget {
   final bool isSelesai;
@@ -7,24 +9,9 @@ class EventStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: isSelesai
-            ? scheme.surfaceContainerHighest
-            : scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isSelesai ? 'Selesai' : 'Akan Datang',
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isSelesai
-                  ? scheme.onSurfaceVariant
-                  : scheme.onPrimaryContainer,
-            ),
-      ),
+    return StatusPill(
+      label: isSelesai ? 'Selesai' : 'Akan Datang',
+      tone: isSelesai ? PillTone.neutral : PillTone.primary,
     );
   }
 }
@@ -42,30 +29,11 @@ class KehadiranProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final persen = pendaftar == 0 ? 0.0 : (hadir / pendaftar) * 100;
-    final rasio = pendaftar == 0 ? 0.0 : (hadir / pendaftar).clamp(0.0, 1.0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Hadir: $hadir / $pendaftar pendaftar',
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            Text(
-              '${persen.toStringAsFixed(1)}%',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        LinearProgressIndicator(value: rasio),
-      ],
+    return LabeledProgress(
+      label: 'Hadir: $hadir / $pendaftar pendaftar',
+      trailing: '${persen.toStringAsFixed(1)}%',
+      value: ratio(hadir, pendaftar),
+      color: context.success,
     );
   }
 }
@@ -86,13 +54,15 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: hintText,
         prefixIcon: const Icon(Icons.search),
-        border: const OutlineInputBorder(),
-        isDense: true,
+        fillColor: context.cs.surface,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
-      onChanged: onChanged,
     );
   }
 }
@@ -113,20 +83,56 @@ class StatusFilterRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
-        children: options
-            .map(
-              (opt) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(opt.label),
-                  selected: selected == opt.value,
-                  onSelected: (_) => onSelected(opt.value),
-                ),
+        children: [
+          for (final opt in options)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _FilterPill(
+                label: opt.label,
+                selected: selected == opt.value,
+                onTap: () => onSelected(opt.value),
               ),
-            )
-            .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    return Material(
+      color: selected ? cs.primary : cs.surface,
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? cs.primary : cs.outlineVariant),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(
+            label,
+            style: context.tt.labelLarge?.copyWith(
+              color: selected ? cs.onPrimary : cs.onSurface,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }

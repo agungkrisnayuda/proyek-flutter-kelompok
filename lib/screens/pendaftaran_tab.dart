@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/peserta.dart';
 import '../services/peserta_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class PendaftaranTab extends StatefulWidget {
   const PendaftaranTab({super.key});
@@ -47,9 +49,13 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
   }
 
   void _pesan(String teks, {bool error = false}) {
+    final cs = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(teks),
-      backgroundColor: error ? Colors.red.shade700 : null,
+      content: Text(
+        teks,
+        style: TextStyle(color: error ? cs.onError : Colors.white),
+      ),
+      backgroundColor: error ? cs.error : null,
     ));
   }
 
@@ -97,43 +103,80 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
     _loadPendaftar();
   }
 
+  Widget _pendaftarTile(Map<String, Object?> r) {
+    final cs = context.cs;
+    final tt = context.tt;
+    return AppCard(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+      child: Row(
+        children: [
+          InitialAvatar(name: '${r['nama']}', size: 42),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${r['nama']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text('${r['nim']}', style: tt.bodySmall),
+                Text(
+                  '${r['prodi']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Batalkan pendaftaran',
+            icon: Icon(Icons.person_remove_outlined, color: cs.error),
+            onPressed: () => _batalkan(r),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     if (_events.isEmpty || _peserta.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            _events.isEmpty
-                ? 'Belum ada event. Tambahkan event terlebih dahulu.'
-                : 'Belum ada peserta. Tambahkan peserta di menu Peserta.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return EmptyState(
+        icon: _events.isEmpty
+            ? Icons.event_busy_outlined
+            : Icons.person_off_outlined,
+        title: _events.isEmpty ? 'Belum ada event' : 'Belum ada peserta',
+        message: _events.isEmpty
+            ? 'Tambahkan event terlebih dahulu di menu Event.'
+            : 'Tambahkan peserta di tab Peserta.',
       );
     }
 
+    final cs = context.cs;
     final terisi = _pendaftar.length;
     final kuota = _kuota;
     final penuh = _eventId != null && terisi >= kuota;
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Event',
-              border: OutlineInputBorder(),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                isExpanded: true,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppDropdown<int>(
+                label: 'Event',
+                hint: 'Pilih event',
+                icon: Icons.event_outlined,
                 value: _eventId,
-                hint: const Text('Pilih event'),
                 items: _events
                     .map((e) => DropdownMenuItem<int>(
                           value: e['id'] as int,
@@ -151,33 +194,21 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
                   _loadPendaftar();
                 },
               ),
-            ),
-          ),
-          if (_eventId != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Terisi $terisi / $kuota${penuh ? ' (PENUH)' : ''}',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: penuh ? Colors.red : null,
-              ),
-            ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: kuota == 0 ? 0 : (terisi / kuota).clamp(0.0, 1.0),
-            ),
-          ],
-          const SizedBox(height: 16),
-          InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Peserta',
-              border: OutlineInputBorder(),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                isExpanded: true,
+              if (_eventId != null) ...[
+                const SizedBox(height: 14),
+                LabeledProgress(
+                  label: 'Kuota terisi',
+                  trailing: '$terisi / $kuota${penuh ? ' (Penuh)' : ''}',
+                  value: ratio(terisi, kuota),
+                  color: penuh ? cs.secondary : cs.primary,
+                ),
+              ],
+              const SizedBox(height: 14),
+              AppDropdown<int>(
+                label: 'Peserta',
+                hint: 'Pilih peserta',
+                icon: Icons.person_outline,
                 value: _pesertaId,
-                hint: const Text('Pilih peserta'),
                 items: _peserta
                     .map((p) => DropdownMenuItem<int>(
                           value: p.id,
@@ -189,41 +220,35 @@ class _PendaftaranTabState extends State<PendaftaranTab> {
                     .toList(),
                 onChanged: (v) => setState(() => _pesertaId = v),
               ),
-            ),
+              const SizedBox(height: 16),
+              FullWidthButton(
+                label: 'Daftarkan',
+                icon: Icons.how_to_reg_outlined,
+                onPressed: _daftar,
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: _daftar,
-            icon: const Icon(Icons.how_to_reg),
-            label: const Text('Daftarkan'),
-          ),
-          const Divider(height: 32),
-          Text('Daftar Pendaftar',
-              style: Theme.of(context).textTheme.titleMedium),
-          Expanded(
-            child: _eventId == null
-                ? const Center(child: Text('Pilih event untuk melihat pendaftar'))
-                : _pendaftar.isEmpty
-                    ? const Center(child: Text('Belum ada pendaftar'))
-                    : ListView.builder(
-                        itemCount: _pendaftar.length,
-                        itemBuilder: (context, i) {
-                          final r = _pendaftar[i];
-                          return ListTile(
-                            leading: CircleAvatar(child: Text('${i + 1}')),
-                            title: Text('${r['nama']}'),
-                            subtitle: Text('${r['nim']} • ${r['prodi']}'),
-                            trailing: IconButton(
-                              tooltip: 'Batalkan pendaftaran',
-                              icon: const Icon(Icons.person_remove),
-                              onPressed: () => _batalkan(r),
-                            ),
-                          );
-                        },
-                      ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 20),
+        SectionTitle(
+          'Daftar Pendaftar',
+          trailing: _eventId == null ? null : '$terisi orang',
+        ),
+        const SizedBox(height: 6),
+        if (_eventId == null)
+          const EmptyState(
+            icon: Icons.touch_app_outlined,
+            title: 'Pilih event',
+            message: 'Pilih event untuk melihat daftar pendaftarnya.',
+          )
+        else if (_pendaftar.isEmpty)
+          const EmptyState(
+            icon: Icons.inbox_outlined,
+            title: 'Belum ada pendaftar',
+          )
+        else
+          for (final r in _pendaftar) _pendaftarTile(r),
+      ],
     );
   }
 }
