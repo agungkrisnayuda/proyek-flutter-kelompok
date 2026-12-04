@@ -221,16 +221,15 @@ Setelah itu buka repository di GitHub, buat **Pull Request** ke `main`, lalu lak
 
 | Nama | NIM | Peran | GitHub |
 |---|---|---|---|
-| [Nama Anggota 1] | [NIM] | Autentikasi (login dan register), Peserta dan Pendaftaran, UI dan tema | [@agungkrisnayuda](https://github.com/agungkrisnayuda) |
-| [Nama Anggota 2] | [NIM] | [Contoh: Data Event] | [@username] |
-| [Nama Anggota 3] | [NIM] | [Contoh: Presensi dan Rekap] | [@username] |
-| [Nama Anggota 4] | [NIM] | [Contoh: Dashboard] | [@username] |
+| [I Komang Gede Agung Krisna Yuda Kurniawan] | [2401010030] | Autentikasi (login dan register), Dashboard, Peserta dan Pendaftaran, UI dan tema | [@agungkrisnayuda](https://github.com/agungkrisnayuda) |
+| [I Rai Agus Aditya Prayuda] | [2401010013] | [Data Event] | [@iRaapy] (https://github.com/iRaapy) |
+| [I Kadek Anjuna Indra Praditya] | [2401010022] | [Presensi dan Rekap] | [@anjunaindra] (https://github.com/anjunaindra) |
 
 **Informasi akademik**
 
-- Mata kuliah: [Nama Mata Kuliah]
-- Dosen pengampu: [Nama Dosen]
-- Program studi dan kampus: [Program Studi, Nama Kampus]
+- Mata kuliah: Pemrograman Mobile
+- Dosen pengampu: Ida Bagus Kresna Sudiatmika
+- Program studi dan kampus: Sistem Informasi, Universitas Primakara
 - Tahun: 2026
 
 ## Keterbatasan dan Rencana Pengembangan
