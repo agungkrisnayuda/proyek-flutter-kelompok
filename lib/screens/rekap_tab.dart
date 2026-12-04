@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/presensi.dart';
 import '../services/presensi_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'presensi_widgets.dart';
 import 'rekap_detail_screen.dart';
 
@@ -67,6 +69,7 @@ class _RekapTabState extends State<RekapTab> {
 
   @override
   Widget build(BuildContext context) {
+    final tt = context.tt;
     final akanDatangCount = _data.where((r) => !r.event.isSelesai).length;
     final selesaiCount = _data.where((r) => r.event.isSelesai).length;
     final items = _filteredData;
@@ -75,7 +78,7 @@ class _RekapTabState extends State<RekapTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: SearchField(
             hintText: 'Cari nama atau lokasi event',
             onChanged: (v) {
@@ -84,98 +87,93 @@ class _RekapTabState extends State<RekapTab> {
             },
           ),
         ),
-        StatusFilterRow<_FilterEvent>(
-          selected: _filter,
-          options: [
-            (value: _FilterEvent.semua, label: 'Semua (${_data.length})'),
-            (
-              value: _FilterEvent.akanDatang,
-              label: 'Akan Datang ($akanDatangCount)',
-            ),
-            (value: _FilterEvent.selesai, label: 'Selesai ($selesaiCount)'),
-          ],
-          onSelected: (val) => setState(() => _filter = val),
+        SizedBox(
+          height: 40,
+          child: StatusFilterRow<_FilterEvent>(
+            selected: _filter,
+            options: [
+              (value: _FilterEvent.semua, label: 'Semua (${_data.length})'),
+              (
+                value: _FilterEvent.akanDatang,
+                label: 'Akan Datang ($akanDatangCount)',
+              ),
+              (value: _FilterEvent.selesai, label: 'Selesai ($selesaiCount)'),
+            ],
+            onSelected: (val) => setState(() => _filter = val),
+          ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : items.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          _emptyMessage(),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                  ? EmptyState(
+                      icon: Icons.fact_check_outlined,
+                      title: _emptyMessage(),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.only(top: 4, bottom: 24),
                       itemCount: items.length,
                       itemBuilder: (context, i) {
                         final r = items[i];
                         final e = r.event;
-                        return Card(
+                        return AppCard(
                           margin: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
+                            horizontal: 16,
+                            vertical: 5,
                           ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => _openDetail(r),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                          padding: const EdgeInsets.all(16),
+                          onTap: () => _openDetail(r),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          e.nama,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      EventStatusBadge(isSelesai: e.isSelesai),
-                                    ],
+                                  Expanded(
+                                    child: Text(
+                                      e.nama,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: tt.titleMedium,
+                                    ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${e.tanggalTampil} • ${e.jam} • ${e.lokasi}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
+                                  const SizedBox(width: 8),
+                                  EventStatusBadge(isSelesai: e.isSelesai),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              MetaItem(
+                                icon: Icons.calendar_month_outlined,
+                                text: '${e.tanggalTampil}, ${e.jam}',
+                              ),
+                              const SizedBox(height: 3),
+                              MetaItem(
+                                icon: Icons.place_outlined,
+                                text: e.lokasi,
+                              ),
+                              const SizedBox(height: 14),
+                              KehadiranProgress(
+                                hadir: r.totalHadir,
+                                pendaftar: r.totalPendaftar,
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Belum hadir: ${r.belumHadir}, '
+                                      'Kuota: ${r.totalPendaftar}/${e.kuota}',
+                                      style: tt.bodySmall,
+                                    ),
                                   ),
-                                  const SizedBox(height: 12),
-                                  KehadiranProgress(
-                                    hadir: r.totalHadir,
-                                    pendaftar: r.totalPendaftar,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Belum hadir: ${r.belumHadir} • '
-                                        'Kuota: ${r.totalPendaftar}/${e.kuota}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
-                                      ),
-                                      const Icon(Icons.chevron_right, size: 18),
-                                    ],
+                                  Icon(
+                                    Icons.chevron_right,
+                                    size: 20,
+                                    color: context.cs.onSurfaceVariant,
                                   ),
                                 ],
                               ),
-                            ),
+                            ],
                           ),
                         );
                       },

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/peserta.dart';
 import '../services/peserta_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'peserta_form_screen.dart';
+import 'presensi_widgets.dart';
 
 class PesertaTab extends StatefulWidget {
   const PesertaTab({super.key});
@@ -67,22 +70,22 @@ class _PesertaTabState extends State<PesertaTab> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.cs;
+    final tt = context.tt;
+    final adaCari = _keyword.trim().isNotEmpty;
+
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-        icon: const Icon(Icons.person_add),
+        icon: const Icon(Icons.person_add_alt_1_outlined),
         label: const Text('Tambah'),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Cari nama atau NIM',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: SearchField(
+              hintText: 'Cari nama atau NIM',
               onChanged: (v) {
                 _keyword = v;
                 _load();
@@ -93,28 +96,89 @@ class _PesertaTabState extends State<PesertaTab> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _data.isEmpty
-                    ? const Center(child: Text('Belum ada peserta'))
+                    ? EmptyState(
+                        icon: adaCari ? Icons.search_off : Icons.groups_outlined,
+                        title: adaCari
+                            ? 'Peserta tidak ditemukan'
+                            : 'Belum ada peserta',
+                        message: adaCari
+                            ? null
+                            : 'Tambahkan peserta dengan tombol di bawah.',
+                      )
                     : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 88),
+                        padding: const EdgeInsets.only(top: 4, bottom: 96),
                         itemCount: _data.length,
                         itemBuilder: (context, i) {
                           final p = _data[i];
-                          return ListTile(
-                            leading: CircleAvatar(
-                              child: Text(p.nama[0].toUpperCase()),
+                          return AppCard(
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 5,
                             ),
-                            title: Text(p.nama),
-                            subtitle: Text('${p.nim} • ${p.prodi}'),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+                            child: Row(
                               children: [
-                                IconButton(
-                                  icon: const Icon(Icons.edit),
-                                  onPressed: () => _openForm(p),
+                                InitialAvatar(name: p.nama, size: 46),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        p.nama,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: tt.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(p.nim, style: tt.bodySmall),
+                                      Text(
+                                        p.prodi,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: tt.bodySmall,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete),
-                                  onPressed: () => _delete(p),
+                                PopupMenuButton<String>(
+                                  tooltip: 'Opsi',
+                                  icon: Icon(
+                                    Icons.more_vert,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                  onSelected: (v) {
+                                    if (v == 'ubah') {
+                                      _openForm(p);
+                                    } else {
+                                      _delete(p);
+                                    }
+                                  },
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem<String>(
+                                      value: 'ubah',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.edit_outlined, size: 20),
+                                          SizedBox(width: 12),
+                                          Text('Ubah'),
+                                        ],
+                                      ),
+                                    ),
+                                    PopupMenuItem<String>(
+                                      value: 'hapus',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.delete_outline, size: 20),
+                                          SizedBox(width: 12),
+                                          Text('Hapus'),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

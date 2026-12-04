@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/presensi.dart';
 import '../services/presensi_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'presensi_widgets.dart';
 
 enum _FilterHadir { semua, hadir, belum }
@@ -113,47 +115,81 @@ class _PresensiTabState extends State<PresensiTab> {
     return 'Belum ada pendaftar';
   }
 
+  Widget _pesertaTile(PesertaPresensi p) {
+    final tt = context.tt;
+    return AppCard(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      padding: EdgeInsets.zero,
+      color: p.hadir ? context.successSoft : null,
+      child: CheckboxListTile(
+        value: p.hadir,
+        onChanged: (val) => _toggleHadir(p, val ?? false),
+        controlAffinity: ListTileControlAffinity.trailing,
+        contentPadding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+        secondary: InitialAvatar(name: p.nama, size: 44),
+        title: Text(
+          p.nama,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(p.nim, style: tt.bodySmall),
+            Text(
+              p.prodi,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.bodySmall,
+            ),
+            const SizedBox(height: 6),
+            StatusPill(
+              label: p.hadir ? 'Hadir' : 'Belum hadir',
+              tone: p.hadir ? PillTone.success : PillTone.neutral,
+              icon: p.hadir ? Icons.check_circle : Icons.schedule,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     if (_events.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'Belum ada event. Tambahkan event terlebih dahulu.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return const EmptyState(
+        icon: Icons.event_busy_outlined,
+        title: 'Belum ada event',
+        message: 'Tambahkan event terlebih dahulu di menu Event.',
       );
     }
 
     final selected = _selectedRekap;
     final items = _filteredPeserta;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Pilih Event',
-              border: OutlineInputBorder(),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                isExpanded: true,
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppDropdown<int>(
+                label: 'Pilih Event',
+                hint: 'Pilih event',
+                icon: Icons.event_outlined,
                 value: _eventId,
-                hint: const Text('Pilih event'),
                 items: _events.map((r) {
                   final e = r.event;
                   final status = e.isSelesai ? 'Selesai' : 'Akan Datang';
                   return DropdownMenuItem<int>(
                     value: e.id,
                     child: Text(
-                      '${e.nama} (${e.tanggalTampil} • $status)',
+                      '${e.nama} (${e.tanggalTampil}, $status)',
                       overflow: TextOverflow.ellipsis,
                     ),
                   );
@@ -168,99 +204,76 @@ class _PresensiTabState extends State<PresensiTab> {
                   _loadPeserta();
                 },
               ),
-            ),
-          ),
-        ),
-        if (selected != null) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                EventStatusBadge(isSelesai: selected.event.isSelesai),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${selected.event.jam} • ${selected.event.lokasi}',
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+              if (selected != null) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    EventStatusBadge(isSelesai: selected.event.isSelesai),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: MetaItem(
+                        icon: Icons.schedule_outlined,
+                        text: selected.event.jam,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: MetaItem(
+                        icon: Icons.place_outlined,
+                        text: selected.event.lokasi,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                KehadiranProgress(
+                  hadir: selected.totalHadir,
+                  pendaftar: selected.totalPendaftar,
                 ),
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: KehadiranProgress(
-              hadir: selected.totalHadir,
-              pendaftar: selected.totalPendaftar,
-            ),
-          ),
-        ],
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: SearchField(
-            controller: _searchC,
-            hintText: 'Cari nama atau NIM peserta',
-            onChanged: (v) {
-              _keyword = v;
-              _loadPeserta(showLoading: false);
-            },
+            ],
           ),
         ),
-        StatusFilterRow<_FilterHadir>(
-          selected: _filter,
-          options: const [
-            (value: _FilterHadir.semua, label: 'Semua'),
-            (value: _FilterHadir.hadir, label: 'Hadir'),
-            (value: _FilterHadir.belum, label: 'Belum Hadir'),
-          ],
-          onSelected: (val) => setState(() => _filter = val),
+        const SizedBox(height: 14),
+        SearchField(
+          controller: _searchC,
+          hintText: 'Cari nama atau NIM peserta',
+          onChanged: (v) {
+            _keyword = v;
+            _loadPeserta(showLoading: false);
+          },
         ),
-        const SizedBox(height: 4),
-        Expanded(
-          child: _loadingPeserta
-              ? const Center(child: CircularProgressIndicator())
-              : selected == null
-                  ? const Center(child: Text('Pilih event untuk presensi'))
-                  : items.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Text(
-                              _emptyMessage(selected),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          itemCount: items.length,
-                          itemBuilder: (context, i) {
-                            final p = items[i];
-                            final inisial = p.nama.trim().isNotEmpty
-                                ? p.nama.trim()[0].toUpperCase()
-                                : '?';
-                            return Card(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
-                              ),
-                              child: CheckboxListTile(
-                                value: p.hadir,
-                                onChanged: (val) =>
-                                    _toggleHadir(p, val ?? false),
-                                secondary: CircleAvatar(child: Text(inisial)),
-                                title: Text(p.nama),
-                                subtitle: Text(
-                                  '${p.nim} • ${p.prodi}\n'
-                                  'Status: ${p.hadir ? 'Hadir' : 'Belum hadir'}',
-                                ),
-                                isThreeLine: true,
-                              ),
-                            );
-                          },
-                        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 40,
+          child: StatusFilterRow<_FilterHadir>(
+            selected: _filter,
+            options: const [
+              (value: _FilterHadir.semua, label: 'Semua'),
+              (value: _FilterHadir.hadir, label: 'Hadir'),
+              (value: _FilterHadir.belum, label: 'Belum Hadir'),
+            ],
+            onSelected: (val) => setState(() => _filter = val),
+          ),
         ),
+        const SizedBox(height: 8),
+        if (_loadingPeserta)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (selected == null)
+          const EmptyState(
+            icon: Icons.touch_app_outlined,
+            title: 'Pilih event untuk presensi',
+          )
+        else if (items.isEmpty)
+          EmptyState(
+            icon: Icons.groups_outlined,
+            title: _emptyMessage(selected),
+          )
+        else
+          for (final p in items) _pesertaTile(p),
       ],
     );
   }

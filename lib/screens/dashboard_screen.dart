@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/presensi.dart';
 import '../services/auth_service.dart';
 import '../services/presensi_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 import 'event_screen.dart';
 import 'login_screen.dart';
 import 'peserta_screen.dart';
@@ -30,31 +33,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       body: body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_outlined),
-            selectedIcon: Icon(Icons.event),
-            label: 'Event',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'Peserta',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.fact_check_outlined),
-            selectedIcon: Icon(Icons.fact_check),
-            label: 'Presensi',
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.cs.outlineVariant)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard),
+              label: 'Dashboard',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_outlined),
+              selectedIcon: Icon(Icons.event),
+              label: 'Event',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.people_outline),
+              selectedIcon: Icon(Icons.people),
+              label: 'Peserta',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.fact_check_outlined),
+              selectedIcon: Icon(Icons.fact_check),
+              label: 'Presensi',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -103,180 +111,287 @@ class _DashboardTabState extends State<_DashboardTab> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final r = _ringkasan;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-        actions: [
-          IconButton(
-            tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          ),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Card(
-                    color: scheme.primaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
+      child: Scaffold(
+        body: Column(
+          children: [
+            _HeroHeader(
+              nama: _nama.isEmpty ? 'Panitia' : _nama,
+              onLogout: _logout,
+            ),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
                         children: [
-                          CircleAvatar(
-                            backgroundColor: scheme.primary,
-                            foregroundColor: scheme.onPrimary,
-                            child: const Icon(Icons.event_available),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          const SectionTitle('Ringkasan Data'),
+                          const SizedBox(height: 12),
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
-                                  'Halo, ${_nama.isEmpty ? 'Panitia' : _nama}!',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: scheme.onPrimaryContainer,
-                                      ),
+                                Expanded(
+                                  child: _StatCard(
+                                    icon: Icons.event_outlined,
+                                    label: 'Event Akan Datang',
+                                    value: '${r.eventAkanDatang}',
+                                    note: 'Dari ${r.totalEvent} total event',
+                                    onTap: () => widget.onNavigateTab(1),
+                                  ),
                                 ),
-                                Text(
-                                  'Ringkasan Aplikasi Event Kampus',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: scheme.onPrimaryContainer,
-                                      ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _StatCard(
+                                    icon: Icons.how_to_reg_outlined,
+                                    label: 'Total Pendaftar',
+                                    value: '${r.totalPendaftar}',
+                                    note:
+                                        '${r.totalPeserta} peserta di data master',
+                                    onTap: () => widget.onNavigateTab(2),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          _AttendanceCard(
+                            persen: r.persentaseKehadiranRataRata,
+                            rasio: r.rasioKehadiran,
+                            keterangan: r.totalPendaftar == 0
+                                ? 'Belum ada data pendaftar'
+                                : '${r.totalHadir} dari '
+                                    '${r.totalPendaftar} pendaftar hadir',
+                            onTap: () => widget.onNavigateTab(3),
+                          ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Ringkasan Data',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  _RingkasanCard(
-                    icon: Icons.event,
-                    judul: 'Event Akan Datang',
-                    nilai: '${_ringkasan.eventAkanDatang}',
-                    keterangan: 'Dari ${_ringkasan.totalEvent} total event',
-                    onTap: () => widget.onNavigateTab(1),
-                  ),
-                  const SizedBox(height: 8),
-                  _RingkasanCard(
-                    icon: Icons.how_to_reg,
-                    judul: 'Total Pendaftar',
-                    nilai: '${_ringkasan.totalPendaftar}',
-                    keterangan:
-                        '${_ringkasan.totalPeserta} peserta di data master',
-                    onTap: () => widget.onNavigateTab(2),
-                  ),
-                  const SizedBox(height: 8),
-                  _RingkasanCard(
-                    icon: Icons.fact_check,
-                    judul: 'Persentase Kehadiran Rata-rata',
-                    nilai:
-                        '${_ringkasan.persentaseKehadiranRataRata.toStringAsFixed(1)}%',
-                    keterangan: _ringkasan.totalPendaftar == 0
-                        ? 'Belum ada data pendaftar'
-                        : '${_ringkasan.totalHadir} dari '
-                            '${_ringkasan.totalPendaftar} pendaftar hadir',
-                    progress: _ringkasan.rasioKehadiran,
-                    onTap: () => widget.onNavigateTab(3),
-                  ),
-                ],
-              ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _RingkasanCard extends StatelessWidget {
-  final IconData icon;
-  final String judul;
-  final String nilai;
-  final String keterangan;
-  final double? progress;
-  final VoidCallback onTap;
+class _HeroHeader extends StatelessWidget {
+  final String nama;
+  final VoidCallback onLogout;
 
-  const _RingkasanCard({
-    required this.icon,
-    required this.judul,
-    required this.nilai,
-    required this.keterangan,
-    required this.onTap,
-    this.progress,
-  });
+  const _HeroHeader({required this.nama, required this.onLogout});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+    final tt = context.tt;
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: context.heroGradient,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(32),
+          bottomRight: Radius.circular(32),
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned(
+            right: -40,
+            top: -50,
+            child: _Circle(170, Color(0x14FFFFFF)),
+          ),
+          const Positioned(
+            right: 70,
+            bottom: -70,
+            child: _Circle(120, Color(0x0DFFFFFF)),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 8, 26),
+              child: Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: scheme.secondaryContainer,
-                    foregroundColor: scheme.onSecondaryContainer,
-                    child: Icon(icon),
-                  ),
-                  const SizedBox(width: 12),
+                  const LogoTile(size: 52, mark: true),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          judul,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          'Halo, $nama!',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.titleLarge?.copyWith(color: Colors.white),
                         ),
                         Text(
-                          keterangan,
-                          style: Theme.of(context).textTheme.bodySmall,
+                          'Ringkasan Aplikasi Campus Event',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodySmall?.copyWith(
+                            color: const Color(0xCCFFFFFF),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Text(
-                    nilai,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.primary,
-                        ),
+                  const ThemeToggleButton(color: Colors.white),
+                  IconButton(
+                    tooltip: 'Keluar',
+                    color: Colors.white,
+                    icon: const Icon(Icons.logout),
+                    onPressed: onLogout,
                   ),
                 ],
               ),
-              if (progress != null) ...[
-                const SizedBox(height: 12),
-                LinearProgressIndicator(value: progress),
-              ],
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Circle extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _Circle(this.size, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String note;
+  final VoidCallback onTap;
+
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.note,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final tt = context.tt;
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(
+            icon: icon,
+            background: cs.primaryContainer,
+            foreground: cs.primary,
+          ),
+          const SizedBox(height: 14),
+          Text(value, style: tt.headlineMedium),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 2),
+          Text(note, style: tt.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttendanceCard extends StatelessWidget {
+  final double persen;
+  final double rasio;
+  final String keterangan;
+  final VoidCallback onTap;
+
+  const _AttendanceCard({
+    required this.persen,
+    required this.rasio,
+    required this.keterangan,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final tt = context.tt;
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 92,
+            height: 92,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                CircularProgressIndicator(
+                  value: rasio,
+                  strokeWidth: 10,
+                  strokeCap: StrokeCap.round,
+                  color: cs.secondary,
+                  backgroundColor: cs.secondaryContainer,
+                ),
+                Center(
+                  child: Text(
+                    '${persen.toStringAsFixed(1)}%',
+                    style: tt.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Persentase Kehadiran Rata-rata', style: tt.titleMedium),
+                const SizedBox(height: 4),
+                Text(keterangan, style: tt.bodySmall),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Lihat rekap',
+                      style: tt.labelLarge?.copyWith(
+                        color: cs.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 18, color: cs.primary),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

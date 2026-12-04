@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/peserta.dart';
 import '../services/peserta_service.dart';
+import '../widgets/app_widgets.dart';
 
 class PesertaFormScreen extends StatefulWidget {
   final Peserta? peserta; // null = tambah, ada isi = edit
@@ -72,45 +73,54 @@ class _PesertaFormScreenState extends State<PesertaFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Edit Peserta' : 'Tambah Peserta')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: _nimC,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'NIM',
-                  border: OutlineInputBorder(),
+              AppCard(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: _nimC,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'NIM',
+                        prefixIcon: Icon(Icons.numbers),
+                      ),
+                      validator: _validasiNim,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _namaC,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Nama',
+                        prefixIcon: Icon(Icons.person_outline),
+                      ),
+                      validator: (v) => _wajib(v, 'Nama'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _prodiC,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Program Studi',
+                        prefixIcon: Icon(Icons.school_outlined),
+                      ),
+                      validator: (v) => _wajib(v, 'Prodi'),
+                    ),
+                  ],
                 ),
-                validator: _validasiNim,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _namaC,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _wajib(v, 'Nama'),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _prodiC,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Program Studi',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => _wajib(v, 'Prodi'),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_isEdit ? 'Simpan Perubahan' : 'Simpan'),
+              const SizedBox(height: 20),
+              FullWidthButton(
+                label: _isEdit ? 'Simpan Perubahan' : 'Simpan',
+                loading: _saving,
+                onPressed: _save,
               ),
             ],
           ),
